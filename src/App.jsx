@@ -5,6 +5,7 @@ import Login from './pages/Login'
 import Dashboard from './pages/Dashboard'
 import MonthlyReport from './pages/MonthlyReport'
 import PaymentReport from './pages/PaymentReport'
+import Profile from './pages/Profile'
 
 function ProtectedRoute({ children }) {
   const { user } = useAuth()
@@ -31,6 +32,7 @@ export default function App() {
             <Route path="/" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
             <Route path="/monthly" element={<ProtectedRoute><MonthlyReport /></ProtectedRoute>} />
             <Route path="/payments" element={<ProtectedRoute><PaymentReport /></ProtectedRoute>} />
+            <Route path="/profile" element={<ProtectedRoute><Profile /></ProtectedRoute>} />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
         </BrowserRouter>

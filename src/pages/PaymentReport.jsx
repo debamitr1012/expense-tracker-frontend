@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { useAuth } from '../context/AuthContext'
 import api from '../api/client'
 import { fmt } from '../api/constants'
+import BottomNavigation from '../components/BottomNavigation'
 import ThemeToggle from '../components/ThemeToggle'
 
 const MONTH_NAMES = [
@@ -20,6 +21,7 @@ function formatMonthLabel(yearMonth) {
 }
 
 export default function PaymentReport() {
+  const { user } = useAuth()
   const [expenses, setExpenses] = useState([])
   const [selectedMonth, setSelectedMonth] = useState(getCurrentMonth())
   const [selectedYear, setSelectedYear] = useState(getCurrentMonth().slice(0, 4))
@@ -81,6 +83,7 @@ export default function PaymentReport() {
   }, [monthExpenses])
 
   const monthTotal = monthExpenses.reduce((total, expense) => total + (Number(expense.amount) || 0), 0)
+  const initial = user?.name?.charAt(0).toUpperCase() || '?'
 
   return (
     <>
@@ -88,8 +91,8 @@ export default function PaymentReport() {
         <div className="brand">💰 <span>ExpenseFlow</span></div>
         <div className="userbox">
           <ThemeToggle />
-          <Link className="btn btn-sm" to="/">Dashboard</Link>
-          <Link className="btn btn-sm" to="/monthly">Monthly report</Link>
+          <div className="avatar">{initial}</div>
+          <span>{user?.name}</span>
         </div>
       </div>
 
@@ -155,7 +158,7 @@ export default function PaymentReport() {
             <section className="panel">
               <h2>{formatMonthLabel(selectedMonth)} transactions</h2>
               {monthExpenses.length ? (
-                <div style={{ overflowX: 'auto' }}>
+                <div className="table-scroll" role="region" aria-label="Monthly transactions" tabIndex={0}>
                   <table>
                     <thead>
                       <tr><th>Date</th><th>Description</th><th>Payment method</th><th>Bank account</th><th>Amount</th></tr>
@@ -178,6 +181,7 @@ export default function PaymentReport() {
           </>
         )}
       </main>
+      <BottomNavigation />
     </>
   )
 }
