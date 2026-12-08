@@ -49,6 +49,20 @@ export default function ExpenseTable({
     }))
 
     const worksheet = XLSX.utils.json_to_sheet(rows)
+    // Keep user-controlled strings as text, never formulas.
+    for (const address of Object.keys(worksheet)) {
+      if (address.startsWith('!')) continue
+      if (address === '__proto__' || address === 'constructor' || address === 'prototype') continue
+      if (!Object.prototype.hasOwnProperty.call(worksheet, address)) continue
+      if (address === '__proto__' || address === 'constructor' || address === 'prototype') continue
+      if (!Object.prototype.hasOwnProperty.call(worksheet, address)) continue
+      const cell = worksheet[address]
+      if (cell && typeof cell.v === 'string') {
+        cell.t = 's'
+        delete cell.f
+      }
+    }
+
     const workbook = XLSX.utils.book_new()
     XLSX.utils.book_append_sheet(workbook, worksheet, 'Expenses')
 
