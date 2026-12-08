@@ -1,5 +1,4 @@
 import { useEffect, useState, useCallback, useMemo } from 'react'
-import { Link } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import api from '../api/client'
 import { CATEGORIES } from '../api/constants'
@@ -7,6 +6,7 @@ import StatCards from '../components/StatCards'
 import ExpenseForm from '../components/ExpenseForm'
 import Analytics from '../components/Analytics'
 import ExpenseTable from '../components/ExpenseTable'
+import BottomNavigation from '../components/BottomNavigation'
 import ThemeToggle from '../components/ThemeToggle'
 
 const MONTH_NAMES = [
@@ -29,7 +29,7 @@ function formatMonthLabel(yearMonth) {
 }
 
 export default function Dashboard() {
-  const { user, logout } = useAuth()
+  const { user } = useAuth()
   const [expenses, setExpenses] = useState([])
   const [summary, setSummary] = useState(null)
   const [categories, setCategories] = useState(CATEGORIES)
@@ -113,18 +113,15 @@ export default function Dashboard() {
         <div className="brand">💰 <span>ExpenseFlow</span></div>
         <div className="userbox">
           <ThemeToggle />
-          <Link className="btn btn-sm" to="/payments">Payment breakdown</Link>
-          <Link className="btn btn-sm" to="/monthly">Monthly report</Link>
           <div className="avatar">{initial}</div>
           <span>{user?.name}</span>
-          <button className="logout" onClick={logout}>Log out</button>
         </div>
       </div>
 
       <div className="container">
         {/* Month Selector Bar */}
-        <div className="panel" style={{ marginBottom: '1.5rem', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '1rem' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
+        <div className="panel month-selector-panel" style={{ marginBottom: '1.5rem', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '1rem' }}>
+          <div className="month-selector-heading" style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
             <h2 style={{ margin: 0, fontSize: '1.25rem' }}>
               📅 {monthLabel}
             </h2>
@@ -134,10 +131,10 @@ export default function Dashboard() {
               </span>
             )}
           </div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap' }}>
+          <div className="month-selector-controls" style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap' }}>
             <button
               className="btn btn-sm"
-              style={{ background: 'var(--surface-hover)', color: 'var(--text)', border: '1px solid var(--border)' }}
+              style={{ background: 'var(--glass-control)', color: 'var(--text)', border: '1px solid var(--border)' }}
               onClick={() => changeMonth(-1)}
             >
               ← Prev
@@ -145,7 +142,7 @@ export default function Dashboard() {
             <select
               value={selectedMonth}
               onChange={(e) => setSelectedMonth(e.target.value)}
-              style={{ padding: '0.45rem 0.75rem', borderRadius: '8px', border: '1px solid var(--border)', background: 'var(--surface)', color: 'var(--text)', fontSize: '0.88rem' }}
+              style={{ padding: '0.45rem 0.75rem', borderRadius: '8px', border: '1px solid var(--border)', background: 'var(--glass-control)', color: 'var(--text)', fontSize: '0.88rem' }}
             >
               {monthOptions.map((m) => (
                 <option key={m} value={m}>
@@ -155,13 +152,13 @@ export default function Dashboard() {
             </select>
             <button
               className="btn btn-sm"
-              style={{ background: 'var(--surface-hover)', color: 'var(--text)', border: '1px solid var(--border)' }}
+              style={{ background: 'var(--glass-control)', color: 'var(--text)', border: '1px solid var(--border)' }}
               onClick={() => changeMonth(1)}
             >
               Next →
             </button>
             {selectedMonth !== getCurrentMonth() && (
-              <button className="btn btn-sm" onClick={() => setSelectedMonth(getCurrentMonth())}>
+              <button className="btn btn-sm month-current" onClick={() => setSelectedMonth(getCurrentMonth())}>
                 Current Month
               </button>
             )}
@@ -193,6 +190,7 @@ export default function Dashboard() {
           </>
         )}
       </div>
+      <BottomNavigation />
     </>
   )
 }

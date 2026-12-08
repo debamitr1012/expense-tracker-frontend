@@ -1,7 +1,9 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { useAuth } from '../context/AuthContext'
 import api from '../api/client'
 import { fmt } from '../api/constants'
+import BottomNavigation from '../components/BottomNavigation'
+import ThemeToggle from '../components/ThemeToggle'
 
 const MONTH_NAMES = [
   'January', 'February', 'March', 'April', 'May', 'June',
@@ -14,6 +16,7 @@ function formatMonthLabel(yearMonth, showYear = false) {
 }
 
 export default function MonthlyReport() {
+  const { user } = useAuth()
   const [expenses, setExpenses] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
@@ -84,14 +87,16 @@ export default function MonthlyReport() {
   const changePercent = previousEntry?.total ? (changeValue / previousEntry.total) * 100 : null
 
   const selectedYearRows = monthlyTotals.filter((m) => m.yearMonth.startsWith(selectedYear))
+  const initial = user?.name?.charAt(0).toUpperCase() || '?'
 
   return (
     <>
       <div className="topbar">
         <div className="brand">💰 <span>ExpenseFlow</span></div>
         <div className="userbox">
-          <Link className="btn btn-sm" to="/">Dashboard</Link>
-          <Link className="btn btn-sm" to="/payments">Payment breakdown</Link>
+          <ThemeToggle />
+          <div className="avatar">{initial}</div>
+          <span>{user?.name}</span>
         </div>
       </div>
 
@@ -160,55 +165,59 @@ export default function MonthlyReport() {
 
               <div className="panel">
                 <h2>{selectedYear} month comparison</h2>
-                <table>
-                  <thead>
-                    <tr>
-                      <th>Month</th>
-                      <th>Total</th>
-                      <th>Previous</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {selectedYearRows.map((row, index) => {
-                      const prior = monthlyTotals.find((m) => m.yearMonth === row.yearMonth)?.yearMonth
-                      const priorIndex = monthlyTotals.findIndex((m) => m.yearMonth === row.yearMonth)
-                      const priorRow = priorIndex >= 0 ? monthlyTotals[priorIndex + 1] : null
-                      const delta = row.total - (priorRow?.total || 0)
-                      return (
-                        <tr key={row.yearMonth} className={row.yearMonth === selectedEntry.yearMonth ? 'selected-row' : ''}>
-                          <td>{formatMonthLabel(row.yearMonth)}</td>
-                          <td>{fmt(row.total)}</td>
-                          <td>{priorRow ? `${delta >= 0 ? '+' : ''}${fmt(delta)}` : '—'}</td>
-                        </tr>
-                      )
-                    })}
-                  </tbody>
-                </table>
+                <div className="table-scroll" role="region" aria-label="Monthly comparison" tabIndex={0}>
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Month</th>
+                        <th>Total</th>
+                        <th>Previous</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {selectedYearRows.map((row) => {
+                        const priorIndex = monthlyTotals.findIndex((m) => m.yearMonth === row.yearMonth)
+                        const priorRow = priorIndex >= 0 ? monthlyTotals[priorIndex + 1] : null
+                        const delta = row.total - (priorRow?.total || 0)
+                        return (
+                          <tr key={row.yearMonth} className={row.yearMonth === selectedEntry.yearMonth ? 'selected-row' : ''}>
+                            <td>{formatMonthLabel(row.yearMonth)}</td>
+                            <td>{fmt(row.total)}</td>
+                            <td>{priorRow ? `${delta >= 0 ? '+' : ''}${fmt(delta)}` : '—'}</td>
+                          </tr>
+                        )
+                      })}
+                    </tbody>
+                  </table>
+                </div>
               </div>
             </div>
 
             <div className="panel">
               <h2>All months</h2>
-              <table>
-                <thead>
-                  <tr>
-                    <th>Month</th>
-                    <th>Total</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {monthlyTotals.map((row) => (
-                    <tr key={row.yearMonth} className={row.yearMonth === selectedEntry.yearMonth ? 'selected-row' : ''}>
-                      <td>{formatMonthLabel(row.yearMonth)}</td>
-                      <td>{fmt(row.total)}</td>
+              <div className="table-scroll" role="region" aria-label="All months" tabIndex={0}>
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Month</th>
+                      <th>Total</th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
+                  </thead>
+                  <tbody>
+                    {monthlyTotals.map((row) => (
+                      <tr key={row.yearMonth} className={row.yearMonth === selectedEntry.yearMonth ? 'selected-row' : ''}>
+                        <td>{formatMonthLabel(row.yearMonth)}</td>
+                        <td>{fmt(row.total)}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
             </div>
           </>
         )}
       </div>
+      <BottomNavigation />
     </>
   )
 }

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import * as XLSX from 'xlsx'
+import * as XLSX from '@e965/xlsx'
 import { CAT_COLORS, fmt } from '../api/constants'
 
 export default function ExpenseTable({
@@ -49,6 +49,20 @@ export default function ExpenseTable({
     }))
 
     const worksheet = XLSX.utils.json_to_sheet(rows)
+    // Keep user-controlled strings as text, never formulas.
+    for (const address of Object.keys(worksheet)) {
+      if (address.startsWith('!')) continue
+      if (address === '__proto__' || address === 'constructor' || address === 'prototype') continue
+      if (!Object.prototype.hasOwnProperty.call(worksheet, address)) continue
+      if (address === '__proto__' || address === 'constructor' || address === 'prototype') continue
+      if (!Object.prototype.hasOwnProperty.call(worksheet, address)) continue
+      const cell = worksheet[address]
+      if (cell && typeof cell.v === 'string') {
+        cell.t = 's'
+        delete cell.f
+      }
+    }
+
     const workbook = XLSX.utils.book_new()
     XLSX.utils.book_append_sheet(workbook, worksheet, 'Expenses')
 
@@ -75,7 +89,7 @@ export default function ExpenseTable({
         </div>
         <div style={{ display: 'flex', gap: '0.5rem' }}>
           {onToggleAllTime && (
-            <button className="btn btn-sm" style={{ background: 'var(--surface-hover)', color: 'var(--text)', border: '1px solid var(--border)' }} onClick={onToggleAllTime}>
+            <button className="btn btn-sm" style={{ background: 'var(--glass-control)', color: 'var(--text)', border: '1px solid var(--border)' }} onClick={onToggleAllTime}>
               {showAllTime ? 'Show Month Only' : 'Show All Time'}
             </button>
           )}
@@ -94,42 +108,44 @@ export default function ExpenseTable({
           onChange={(e) => setSearch(e.target.value)} />
       </div>
 
-      <table>
-        <thead>
-          <tr><th>Date</th><th>Description</th><th>Category</th><th>Payment method</th><th>Bank account</th><th>Amount</th><th></th></tr>
-        </thead>
-        <tbody>
-          {visibleExpenses.map((e) => {
-            const c = CAT_COLORS[e.category] || '#6b7280'
-            return (
-              <tr key={e.id}>
-                <td>{e.date}</td>
-                <td>{e.description}</td>
-                <td><span className="cat-pill" style={{ background: c + '22', color: c }}>{e.category}</span></td>
-                <td>{e.payment_method || 'Not specified'}</td>
-                <td>{e.payment_source || '—'}</td>
-                <td className="amt">{fmt(e.amount)}</td>
-                <td>
-                  <button className="edit" style={{ marginRight: '0.5rem' }} onClick={() => onEdit(e)}>Edit</button>
-                  <button className="del" onClick={() => onDelete(e.id)}>Delete</button>
-                </td>
-              </tr>
-            )
-          })}
-        </tbody>
-      </table>
+      <div className="table-scroll" role="region" aria-label="Transactions" tabIndex={0}>
+        <table>
+          <thead>
+            <tr><th>Date</th><th>Description</th><th>Category</th><th>Payment method</th><th>Bank account</th><th>Amount</th><th></th></tr>
+          </thead>
+          <tbody>
+            {visibleExpenses.map((e) => {
+              const c = CAT_COLORS[e.category] || '#6b7280'
+              return (
+                <tr key={e.id}>
+                  <td>{e.date}</td>
+                  <td>{e.description}</td>
+                  <td><span className="cat-pill" style={{ background: c + '22', color: c }}>{e.category}</span></td>
+                  <td>{e.payment_method || 'Not specified'}</td>
+                  <td>{e.payment_source || '—'}</td>
+                  <td className="amt">{fmt(e.amount)}</td>
+                  <td>
+                    <button className="edit" style={{ marginRight: '0.5rem' }} onClick={() => onEdit(e)}>Edit</button>
+                    <button className="del" onClick={() => onDelete(e.id)}>Delete</button>
+                  </td>
+                </tr>
+              )
+            })}
+          </tbody>
+        </table>
+      </div>
 
       {list.length === 0 && (
         <div className="empty">No expenses found. Add your first one above!</div>
       )}
 
       {list.length > 0 && (
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '1rem', flexWrap: 'wrap', marginTop: '1rem' }}>
+        <div className="table-pagination" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '1rem', flexWrap: 'wrap', marginTop: '1rem' }}>
           <div style={{ color: 'var(--muted, #6b7280)', fontSize: '0.9rem' }}>
             Showing {Math.min(startingIndex + 1, list.length)}-{Math.min(startingIndex + pageSize, list.length)} of {list.length}
           </div>
 
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', flexWrap: 'wrap' }}>
+          <div className="pagination-options" style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', flexWrap: 'wrap' }}>
             <label style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', color: 'var(--muted, #6b7280)', fontSize: '0.9rem' }}>
               Rows per page
               <select
@@ -138,7 +154,7 @@ export default function ExpenseTable({
                   setPageSize(Number(e.target.value))
                   setPage(1)
                 }}
-                style={{ padding: '0.35rem 0.5rem', borderRadius: '8px', border: '1px solid var(--border)', background: 'var(--surface)', color: 'var(--text)' }}
+                style={{ padding: '0.35rem 0.5rem', borderRadius: '8px', border: '1px solid var(--border)', background: 'var(--glass-control)', color: 'var(--text)' }}
               >
                 {[10, 25, 50].map((size) => (
                   <option key={size} value={size}>{size}</option>
@@ -146,7 +162,7 @@ export default function ExpenseTable({
               </select>
             </label>
 
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
+            <div className="page-controls" style={{ display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
               <button className="btn btn-sm" onClick={() => setPage((p) => Math.max(1, p - 1))} disabled={safePage === 1}>
                 Prev
               </button>
@@ -158,7 +174,7 @@ export default function ExpenseTable({
                   onClick={() => setPage(pageNumber)}
                   style={{
                     minWidth: '2.25rem',
-                    background: pageNumber === safePage ? 'var(--primary)' : 'var(--surface-hover)',
+                    background: pageNumber === safePage ? 'var(--primary)' : 'var(--glass-control)',
                     color: pageNumber === safePage ? '#fff' : 'var(--text)',
                     border: '1px solid var(--border)',
                     opacity: pageNumber === safePage ? 1 : 0.9
