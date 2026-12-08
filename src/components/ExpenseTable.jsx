@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import * as XLSX from 'xlsx'
+import * as XLSX from '@e965/xlsx'
 import { CAT_COLORS, fmt } from '../api/constants'
 
 export default function ExpenseTable({
