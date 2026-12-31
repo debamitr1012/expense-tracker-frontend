@@ -22,6 +22,16 @@ export function AuthProvider({ children }) {
     persist(data)
   }
 
+  const loginWithPassword = async (username, password) => {
+    const { data } = await api.post('/auth/login', { username, password })
+    persist(data)
+  }
+
+  const registerWithPassword = async (name, username, password) => {
+    const { data } = await api.post('/auth/register', { name, username, password })
+    persist(data)
+  }
+
   const logout = () => {
     googleLogout()
     localStorage.removeItem('token')
@@ -30,7 +40,7 @@ export function AuthProvider({ children }) {
   }
 
   return (
-    <AuthContext.Provider value={{ user, loginWithGoogle, logout }}>
+    <AuthContext.Provider value={{ user, loginWithGoogle, loginWithPassword, registerWithPassword, logout }}>
       {children}
     </AuthContext.Provider>
   )
