@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useAuth } from '../context/AuthContext'
 import api from '../api/client'
 import BottomNavigation from '../components/BottomNavigation'
+import PasswordInput from '../components/PasswordInput'
 import ThemeToggle from '../components/ThemeToggle'
 
 const formatRupees = (value) => new Intl.NumberFormat('en-IN', {
@@ -21,6 +22,10 @@ export default function Profile() {
   const [loadError, setLoadError] = useState('')
   const [saveError, setSaveError] = useState('')
   const [saving, setSaving] = useState(false)
+  const [password, setPassword] = useState('')
+  const [passwordError, setPasswordError] = useState('')
+  const [passwordSaved, setPasswordSaved] = useState(false)
+  const [savingPassword, setSavingPassword] = useState(false)
   const nextInvestmentId = useRef(0)
   const initial = user?.name?.charAt(0).toUpperCase() || '?'
   const hasProfileDetails = Boolean(
@@ -144,6 +149,23 @@ export default function Profile() {
       setSaveError(error.response?.data?.detail || 'Unable to save profile details. Please try again.')
     } finally {
       setSaving(false)
+    }
+  }
+
+  const savePassword = async (event) => {
+    event.preventDefault()
+    setPasswordError('')
+    setPasswordSaved(false)
+    setSavingPassword(true)
+    try {
+      await api.put('/auth/password', { password })
+      setPassword('')
+      setPasswordSaved(true)
+    } catch (error) {
+      console.error('Failed to save account password:', error)
+      setPasswordError(error.response?.data?.detail || 'Unable to save your password. Please try again.')
+    } finally {
+      setSavingPassword(false)
     }
   }
 
@@ -311,6 +333,31 @@ export default function Profile() {
               </div>
             </form>
           )}
+        </section>
+
+        <section className="panel profile-details account-security">
+          <h2>Account password</h2>
+          <p className="profile-status">
+            Set or change a password to sign in with this same account using your username or email.
+          </p>
+          <form className="password-form" onSubmit={savePassword}>
+            <div className="field">
+              <label htmlFor="account-password">New password</label>
+              <PasswordInput
+                id="account-password"
+                value={password}
+                onChange={(event) => { setPassword(event.target.value); setPasswordSaved(false) }}
+                autoComplete="new-password"
+                minLength={6}
+                required
+              />
+            </div>
+            {passwordError && <p className="err" role="alert">{passwordError}</p>}
+            {passwordSaved && <p className="profile-status" role="status">Password saved. You can now sign in with it.</p>}
+            <button className="btn btn-sm" type="submit" disabled={savingPassword}>
+              {savingPassword ? 'Saving…' : 'Save password'}
+            </button>
+          </form>
         </section>
       </main>
 
